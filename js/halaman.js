@@ -86,7 +86,7 @@
 
         /* 1. Hero: sapaan, nama, peran, ajakan, tombol, tautan profil + foto di atas kotak merah */
         html += '<section class="b-hero"><span class="b-titik" aria-hidden="true"></span><div class="b-hero-teks">' +
-          '<p class="b-halo">Halo, saya</p><h1 class="b-nama">' + esc(nama) + '</h1>' +
+          '<p class="b-halo">Halo, saya</p><h1 class="b-nama">' + esc(nama).replace(/, (.+)$/, ', <span class="b-gelar">$1</span>') + '</h1>' +
           (jab ? '<p class="b-peran"><b>' + esc(jabA) + '</b> ' + esc(jabB) + '</p>' : '') +
           '<p class="b-intro">' + esc(intro) + '</p>' +
           '<p class="b-ajak">Mari belajar dan <b>berkarya</b> bersama! ' + ik('hati') + '</p>' +
