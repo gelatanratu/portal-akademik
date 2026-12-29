@@ -825,8 +825,9 @@ body.mode-polos .isi { padding: 0; max-width: none; background: radial-gradient(
 .b-titik { position: absolute; z-index: -1; width: 64px; height: 64px; background: radial-gradient(circle, color-mix(in srgb, var(--primer) 32%, transparent) 2.6px, transparent 3.2px) 0 0 / 16px 16px; }
 .b-hero > .b-titik { display: none; }
 .b-halo { font-size: 18px; font-weight: 500; letter-spacing: .14em; margin: 0 0 6px; color: var(--teks); }
-.b-nama { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(36px, 5vw, 62px); font-weight: 800; letter-spacing: -.035em; line-height: 1.04; text-wrap: balance; }
-.b-peran { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(24px, 3.4vw, 44px); font-weight: 500; letter-spacing: -.025em; line-height: 1.12; margin: 4px 0 0; }
+.b-nama { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(28px, 3.5vw, 44px); font-weight: 800; letter-spacing: -.028em; line-height: 1.12; text-wrap: balance; }
+.b-gelar { display: inline-block; }
+.b-peran { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(19px, 2.3vw, 29px); font-weight: 500; letter-spacing: -.025em; line-height: 1.12; margin: 4px 0 0; }
 .b-peran b { color: var(--primer); font-weight: 800; }
 .b-intro { font-size: 16.5px; line-height: 1.65; color: var(--teks-2); max-width: 48ch; margin: 18px 0 0; }
 .b-ajak { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 16.5px; font-weight: 500; margin: 12px 0 0; }
@@ -984,3 +985,11 @@ body.mode-polos .isi { padding: 0; max-width: none; background: radial-gradient(
 .beranda { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); overflow-x: clip; }
 body.mode-polos .isi > .isi-hal { width: 100%; align-self: stretch; }
 .masuk-merek { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 18px; background: var(--primer-muda); color: var(--primer); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 38px; font-weight: 800; letter-spacing: -.05em; }
+
+/* v1.2.1: di HP foto digeser ke kiri agar tulisan tangan tidak menimpanya */
+@media (max-width: 599px) {
+  .b-visual .b-kotak { left: 1%; width: 62%; }
+  .b-visual .b-foto { left: 8%; width: 55%; }
+  .b-visual .b-kilau { left: 0; }
+  .b-visual .b-slogan { right: 2%; }
+}
