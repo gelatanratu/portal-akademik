@@ -44,27 +44,28 @@
     if (x.tipe === 'HKI') return { judul: x.judul, wadah: r.jenis, sub: r.nomor_pendaftaran ? 'No. ' + r.nomor_pendaftaran : '' };
     return { judul: x.judul, gambar: x.gambar, sub: r.teknologi };
   }
-  function itemKarya(x) {
-    return '<a class="kartu kartu-klik karya-kartu" href="' + esc(A.urlAman(x.tautan)) + '" target="_blank" rel="noopener">' +
-      UI.sampulKarya(x.tipe, opsiSampul(x)) +
-      '<h4 class="potong-2">' + esc(x.judul) + '</h4>' +
-      '<div class="baris"><span class="lencana ' + UI.kategori(x.tipe) + '">' + esc(x.tipe) + '</span>' + (x.tahun ? '<span class="mini muted angka">' + x.tahun + '</span>' : '') + '</div></a>';
+  /* ---------- potongan Beranda bergaya portofolio */
+  var KILAU = '<svg class="b-kilau" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M20 30 8 22"/><path d="M27 23 22 7"/><path d="M33 27 43 14"/></svg>';
+  var GORES = '<svg viewBox="0 0 150 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 12C40 5 92 2 146 6"/></svg>';
+  var GUMPAL = '<svg class="b-gumpal" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M455.5 309Q433 368 384.5 412T265 467.5 140 431 63 312 78 171.5 186 73 325 67 436 145.5 478 250.5 455.5 309Z"/></svg>';
+  var PANAH_LENGKUNG = '<svg viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4c4 14 16 22 34 24"/><path d="m31 22 8 6-9 4"/></svg>';
+  function fotoAtauMonogram(url, nama, terang) {
+    var src = A.gambarUrl(url, 900);
+    var mono = '<span class="b-monogram' + (terang ? ' terang' : '') + '"><b>' + esc(A.inisial(nama).charAt(0)) + '</b><i></i></span>';
+    return src ? '<img src="' + esc(src) + '" alt="Foto ' + esc(nama) + '" referrerpolicy="no-referrer" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>' + mono + '</template>' : mono;
   }
-  /* Rak karya: setiap karya satu punggung buku, dikelompokkan per tahun, diwarnai per jenis. */
-  var URUT_TIPE = { Publikasi: 0, Buku: 1, HKI: 2, Aplikasi: 3 };
-  function tinggiPunggung(x) { var s = String(x.id || x.judul), h = 7; for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return 58 + Math.abs(h) % 40; }
-  function rakKarya(semua) {
-    var adaTahun = semua.filter(function (x) { return x.tahun; });
-    if (!adaTahun.length) return '<div class="rak-kosong">Rak masih kosong. Karya yang ditayangkan akan tersusun di sini.</div>';
-    var thn = daftarTahun(adaTahun).slice(0, 12).reverse();
-    return '<div class="rak" id="rak" tabindex="-1">' + thn.map(function (y) {
-      var isi = adaTahun.filter(function (x) { return x.tahun === y; }).sort(function (a, b) { return URUT_TIPE[a.tipe] - URUT_TIPE[b.tipe]; }), lebih = isi.length - 16;
-      return '<div class="rak-tahun"><div class="rak-buku">' + isi.slice(0, 16).map(function (x) {
-        var label = x.tipe + ', ' + y + ': ' + x.judul;
-        return '<a class="punggung ' + UI.kategori(x.tipe) + '" style="height:' + tinggiPunggung(x) + '%" href="' + esc(A.urlAman(x.tautan) || TIPE[x.tipe].hal) + '"' + (x.tautan ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(label) + '" data-info="' + esc(label) + '"></a>';
-      }).join('') + (lebih > 0 ? '<span class="rak-lebih">+' + lebih + '</span>' : '') + '</div><div class="rak-label">' + y + '</div></div>';
-    }).join('') + '</div>';
+  function tautanSosial(p) {
+    return [['TAUTAN_SCHOLAR', 'Google Scholar', ik('toga')], ['TAUTAN_SINTA', 'SINTA', 'S'], ['TAUTAN_ORCID', 'ORCID', 'iD'], ['EMAIL_KONTAK', 'Email', ik('surel')]].filter(function (x) { return p[x[0]]; }).map(function (x) {
+      var href = x[0] === 'EMAIL_KONTAK' ? 'mailto:' + String(p[x[0]]).trim() : A.urlAman(p[x[0]]);
+      return '<a href="' + esc(href) + '"' + (x[0] === 'EMAIL_KONTAK' ? '' : ' target="_blank" rel="noopener"') + ' aria-label="' + x[1] + '" title="' + x[1] + '">' + x[2] + '</a>';
+    }).join('');
   }
+  function kalimatAwal(teks, maks) {
+    var t = String(teks || '').replace(/\s+/g, ' ').trim(); if (t.length <= maks) return t;
+    var potong = t.slice(0, maks), titik = potong.lastIndexOf('. ');
+    return titik > 60 ? potong.slice(0, titik + 1) : potong.replace(/\s+\S*$/, '') + '…';
+  }
+  function singkatanMk(nama) { var w = String(nama || '').replace(/^\s*\[[^\]]*\]\s*/, '').split(/\s+/).filter(function (x) { return /^[A-Za-z]/.test(x) && !/^(dan|di|ke|dari|untuk)$/i.test(x); }); return (w[0] || '?').charAt(0).toUpperCase() + (w[1] ? w[1].charAt(0).toLowerCase() : ''); }
 
   /* =====================================================================
    * BERANDA
@@ -76,47 +77,84 @@
       return kunciMuat(this.muat()).then(function (h) {
         if (ctx.basi()) return;
         var boot = h[0] || {}, kat = h[1] || {}, bel = h[2], p = boot.profil || {}, semua = semuaKarya(kat);
+        var nama = p.NAMA_DOSEN || 'Portal Akademik', jab = String(p.JABATAN || '').trim(), kata = jab.split(/\s+/), jabA = kata.shift() || '', jabB = kata.join(' ');
         var pub = kat.publikasi || [], sitasi = pub.reduce(function (a, r) { return a + (Number(r.sitasi) || 0); }, 0);
-        var thn = rentangTahun(pub.map(function (r) { return { tahun: +r.tahun }; }), 6);
-        var perTahun = thn.map(function (y) { return pub.filter(function (r) { return +r.tahun === y; }).length; });
-        var sitTahun = thn.map(function (y) { return pub.filter(function (r) { return +r.tahun === y; }).reduce(function (a, r) { return a + (Number(r.sitasi) || 0); }, 0); });
-        var nKat = { Publikasi: pub.length, Buku: (kat.buku || []).length, HKI: (kat.hki || []).length, Aplikasi: (kat.aplikasi || []).length };
-        var tKarya = daftarTahun(semua), rentang = tKarya.length ? (tKarya.length > 1 ? tKarya[tKarya.length - 1] + '–' + tKarya[0] : String(tKarya[0])) : '';
-        var tautanProfil = [['TAUTAN_SCHOLAR', 'Google Scholar'], ['TAUTAN_SINTA', 'SINTA'], ['TAUTAN_ORCID', 'ORCID']].filter(function (x) { return p[x[0]]; })
-          .map(function (x) { return '<a class="kaca" href="' + esc(A.urlAman(p[x[0]])) + '" target="_blank" rel="noopener">' + ik('keluar', 'ik-sm') + x[1] + '</a>'; }).join('');
-        var html = '<div class="tumpuk-lg">';
-        html += '<section class="hero"><div class="hero-dalam"><div>' +
-          '<div class="hero-profil">' + UI.avatar(p.NAMA_DOSEN, p.FOTO_PROFIL) + '<div style="min-width:0"><h1 class="hero-nama">' + esc(p.NAMA_DOSEN || 'Portal Akademik') + '</h1><p class="hero-sub">' + esc([p.JABATAN, p.INSTITUSI].filter(Boolean).join(', ')) + '</p></div></div>' +
-          (tautanProfil ? '<div class="hero-tautan">' + tautanProfil + '</div>' : '') + '</div>' +
-          '<div class="rak-wadah"><div class="rak-judul"><b>Rak karya</b><span id="rakInfo" aria-live="polite">' + (semua.length ? angka(semua.length) + ' karya' + (rentang ? ', ' + rentang : '') : '') + '</span></div>' + rakKarya(semua) +
-          '<div class="rak-legenda">' + ['Publikasi', 'Buku', 'HKI', 'Aplikasi'].map(function (t) { return '<a class="kaca ' + UI.kategori(t) + '" href="' + TIPE[t].hal + '"><span class="swatch"></span>' + t + ' <b>' + angka(nKat[t]) + '</b></a>'; }).join('') +
-          '<a class="kaca" href="#/statistik">' + ik('kutip', 'ik-sm') + 'Sitasi <b>' + angka(sitasi) + '</b></a></div></div>' +
+        var lain = (kat.buku || []).length + (kat.hki || []).length + (kat.aplikasi || []).length;
+        var slogan = p.SLOGAN === undefined ? 'Mengajar, Meneliti, Berkarya' : (String(p.SLOGAN).trim() === '-' ? '' : String(p.SLOGAN || ''));
+        var intro = kalimatAwal(p.BIO, 170) || 'Selamat datang di portal pembelajaran saya. Di sini tersedia materi kuliah, publikasi, buku, HKI, dan aplikasi yang saya kembangkan.';
+        var sosial = tautanSosial(p), html = '';
+
+        /* 1. Hero: sapaan, nama, peran, ajakan, tombol, tautan profil + foto di atas kotak merah */
+        html += '<section class="b-hero"><span class="b-titik" aria-hidden="true"></span><div class="b-hero-teks">' +
+          '<p class="b-halo">Halo, saya</p><h1 class="b-nama">' + esc(nama) + '</h1>' +
+          (jab ? '<p class="b-peran"><b>' + esc(jabA) + '</b> ' + esc(jabB) + '</p>' : '') +
+          '<p class="b-intro">' + esc(intro) + '</p>' +
+          '<p class="b-ajak">Mari belajar dan <b>berkarya</b> bersama! ' + ik('hati') + '</p>' +
+          '<div class="b-tombol"><a class="btn btn-primer btn-besar" href="#/karya">Lihat Karya ' + ik('kanan', 'ik-sm') + '</a><a class="btn btn-garis btn-besar" href="#/materi">Materi Kuliah ' + ik('buku', 'ik-sm') + '</a></div>' +
+          (sosial ? '<div class="b-sosial">' + sosial + '</div>' : '') + '</div>' +
+          '<div class="b-visual">' + GUMPAL + '<span class="b-kotak" aria-hidden="true"></span>' + KILAU + '<div class="b-foto">' + fotoAtauMonogram(p.FOTO_PROFIL, nama) + '</div>' +
+          (slogan ? '<p class="b-slogan tulis">' + slogan.split(/,\s*/).map(function (s, i, arr) { return '<span>' + esc(s + (i < arr.length - 1 ? ',' : '')) + '</span>'; }).join('') + GORES + '</p>' : '') +
           '</div></section>';
-        html += '<a class="cari-hero" href="#/cari">' + ik('cari') + '<span>Cari mata kuliah, publikasi, buku, HKI, aplikasi</span><kbd>/</kbd></a>';
+
+        /* lanjutkan belajar (mahasiswa yang sudah masuk) */
         if (bel) {
           var terakhir = Object.keys(bel.progres || {}).sort(function (a, b) { return String(bel.progres[b]).localeCompare(String(bel.progres[a])); })[0];
           var mt = terakhir && (bel.materi || []).filter(function (m) { return m.id === terakhir; })[0];
           if (mt) {
-            var mk = (bel.mataKuliah || []).filter(function (m) { return m.id === mt.id_mata_kuliah; })[0] || {};
-            html += '<a class="kartu kartu-klik lanjut-kartu" href="#/belajar/' + encodeURIComponent(mt.id) + '"><span class="lanjut-ikon">' + ik('putar', 'ik-lg ik-isi') + '</span><div style="min-width:0;flex:1"><div class="mini" style="opacity:.85">Lanjutkan belajar, ' + esc(mk.kode || '') + '</div><div class="tebal potong">' + esc(mt.judul) + '</div></div>' + ik('chevKanan') + '</a>';
-          } else if ((bel.materi || []).length) html += '<a class="kartu kartu-klik lanjut-kartu" href="#/materi"><span class="lanjut-ikon">' + ik('buku', 'ik-lg') + '</span><div style="flex:1"><div class="mini" style="opacity:.85">Halo, ' + esc((Sesi.me || {}).nama || '') + '</div><div class="tebal">Mulai belajar sekarang</div></div>' + ik('chevKanan') + '</a>';
+            var mkL = (bel.mataKuliah || []).filter(function (m) { return m.id === mt.id_mata_kuliah; })[0] || {};
+            html += '<a class="kartu kartu-klik lanjut-kartu" style="margin-top:28px" href="#/belajar/' + encodeURIComponent(mt.id) + '"><span class="lanjut-ikon">' + ik('putar', 'ik-lg ik-isi') + '</span><div style="min-width:0;flex:1"><div class="mini" style="opacity:.85">Lanjutkan belajar, ' + esc(mkL.kode || '') + '</div><div class="tebal potong">' + esc(mt.judul) + '</div></div>' + ik('chevKanan') + '</a>';
+          }
         }
-        html += '<div class="beranda-grid tumpuk">';
-        html += '<div class="kartu"><div class="baris-antara" style="margin-bottom:10px"><h2 class="judul-kartu">Publikasi per tahun</h2>' + (thn.length ? '<span class="mini muted angka">' + thn[0] + '–' + thn[thn.length - 1] + '</span>' : '') + '</div>' + Grafik.garis({ label: thn, seri: [{ nama: 'Publikasi', data: perTahun, warna: 'var(--k-pub)', area: true }], judul: 'Publikasi per tahun' }) + '</div>';
-        html += '<div class="kartu"><div class="baris-antara" style="margin-bottom:10px"><h2 class="judul-kartu">Sitasi per tahun terbit</h2><span class="mini muted">Total <b class="angka" style="color:var(--teks)">' + angka(sitasi) + '</b></span></div>' + Grafik.batang({ label: thn, data: sitTahun, warna: 'var(--grafik-2)', judul: 'Sitasi per tahun' }) + '</div>';
-        html += '</div>';
-        var terbaru = semua.slice().sort(function (a, b) { return b.tahun - a.tahun; }).slice(0, 8);
-        html += '<div><div class="kepala-bag"><h2 class="judul-bag">Karya terbaru</h2><a class="tautan-aksi" href="#/linimasa">Lihat linimasa</a></div>' +
-          (terbaru.length ? '<div class="gulir-x">' + terbaru.map(itemKarya).join('') + '</div>' : UI.kosong({ judul: 'Belum ada karya', teks: 'Karya yang ditayangkan dosen akan muncul di sini.' })) + '</div>';
-        if (p.BIO) html += '<div class="kartu"><h2 class="judul-kartu" style="margin-bottom:6px">Tentang</h2><p class="muted" style="white-space:pre-line;max-width:72ch">' + esc(p.BIO) + '</p></div>';
-        ctx.el.innerHTML = html + '</div>';
-        ctx.nanti(function () {
-          var rak = document.getElementById('rak'), info = document.getElementById('rakInfo'); if (!rak || !info) return;
-          rak.scrollLeft = rak.scrollWidth;                                  /* tahun terbaru terlihat lebih dulu */
-          var awal = info.textContent, tunjuk = function (e) { var a = e.target.closest && e.target.closest('.punggung'); info.textContent = a ? a.getAttribute('data-info') : awal; };
-          rak.addEventListener('mouseover', tunjuk); rak.addEventListener('focusin', tunjuk);
-          rak.addEventListener('mouseleave', function () { info.textContent = awal; }); rak.addEventListener('focusout', function () { info.textContent = awal; });
-        });
+
+        /* 2. Mata kuliah yang diampu (kartu dengan bilah kemajuan) */
+        var mks = (bel ? bel.mataKuliah : kat.mataKuliah) || [];
+        if (mks.length) {
+          var nMat = {}, nBuka = {};
+          if (bel) (bel.materi || []).forEach(function (m) { nMat[m.id_mata_kuliah] = (nMat[m.id_mata_kuliah] || 0) + 1; if (bel.progres && bel.progres[m.id]) nBuka[m.id_mata_kuliah] = (nBuka[m.id_mata_kuliah] || 0) + 1; });
+          html += '<section class="b-sesi b-mk"><div class="b-mk-teks"><p class="alis">Mata kuliah</p><h2 class="b-judul">Materi Kuliah yang Saya Ampu</h2>' +
+            '<p class="b-sub">Materi, kuis latihan, dan ruang diskusi tersedia untuk setiap pertemuan.</p><a class="btn btn-garis-primer" href="#/materi">Jelajahi Materi ' + ik('kanan', 'ik-sm') + '</a></div><div class="b-mk-kartu">' +
+            mks.slice(0, 4).map(function (m) {
+              var n = bel ? (nMat[m.id] || 0) : (Number(m.n_materi) || 0), total = Math.max(n, Number(m.jumlah_pertemuan) || 0) || n || 1;
+              var nilai = bel ? (nBuka[m.id] || 0) : n, persen = Math.round(nilai / total * 100);
+              var ket = bel ? nilai + ' dari ' + total + ' pertemuan dibuka' : n + ' dari ' + total + ' pertemuan tersedia';
+              return '<a class="kartu b-keahlian ' + UI.warnaKode(m.kode) + '" href="#/mk/' + encodeURIComponent(m.id) + '" title="' + esc(ket) + '"><span class="b-ikon" aria-hidden="true">' + esc(singkatanMk(m.nama)) + '</span>' +
+                '<b>' + esc(m.nama) + '</b><small>' + esc([m.kode, m.semester ? 'Semester ' + m.semester : ''].filter(Boolean).join(', ')) + '</small>' +
+                '<span class="b-bar"><span class="progres" role="img" aria-label="' + esc(ket) + '"><i style="width:' + persen + '%"></i></span>' + persen + '%</span></a>';
+            }).join('') + '</div></section>';
+        }
+
+        /* 3. Tentang saya: foto kedua, lencana tahun berkarya, bio, angka */
+        var tahunKarya = daftarTahun(semua), lamaKarya = tahunKarya.length ? (new Date().getFullYear() - tahunKarya[tahunKarya.length - 1] + 1) : 0;
+        html += '<section class="b-sesi b-tentang"><div class="b-tentang-visual"><span class="b-aksen-merah" aria-hidden="true"></span><div class="b-foto2">' + fotoAtauMonogram(p.FOTO_TENTANG || p.FOTO_PROFIL, nama, true) + '</div>' +
+          '<p class="b-tulisan tulis" aria-hidden="true">Belajar<br>Bersama' + PANAH_LENGKUNG + '</p>' +
+          '<div class="b-lencana-kartu"><span>' + ik(lamaKarya ? 'penghargaan' : 'toga') + '</span><div><b>' + (lamaKarya ? lamaKarya : mks.length) + '</b><small>' + (lamaKarya ? 'Tahun berkarya' : 'Mata kuliah diampu') + '</small></div></div></div>' +
+          '<div class="b-tentang-teks"><span class="b-titik" aria-hidden="true"></span><p class="alis">Tentang saya</p><h2 class="b-judul" style="font-size:clamp(28px,3.6vw,42px)">Saya ' + esc(nama) + '</h2>' +
+          '<p class="b-peran2">' + esc([jab, p.INSTITUSI].filter(Boolean).join(', ')) + '</p>' +
+          '<p class="b-bio">' + esc(p.BIO || 'Profil singkat dosen akan tampil di sini setelah diisi di Pengaturan.') + '</p>' +
+          '<div class="b-statistik"><div><b>' + angka(pub.length) + '</b><small>Publikasi</small></div><div><b>' + angka(sitasi) + '</b><small>Sitasi</small></div><div><b>' + angka(lain) + '</b><small>Buku, HKI &amp; aplikasi</small></div></div>' +
+          '<a class="btn btn-primer" href="#/linimasa">Lihat Perjalanan Karya ' + ik('kanan', 'ik-sm') + '</a></div></section>';
+
+        /* 4. Karya terbaru (kartu bergambar) */
+        var terbaru = semua.slice().sort(function (a, b) { return b.tahun - a.tahun; }).slice(0, 4);
+        html += '<section class="b-sesi"><div class="b-kepala"><div><p class="alis">Karya saya</p><h2 class="b-judul">Karya Terbaru</h2><p class="b-sub">Publikasi, buku, HKI, dan aplikasi yang sudah saya hasilkan.</p></div><a class="tautan-merah" href="#/linimasa">Lihat Semua Karya ' + ik('kanan', 'ik-sm') + '</a></div>' +
+          (terbaru.length ? '<div class="b-proyek">' + terbaru.map(function (x) {
+            return '<a class="kartu b-proyek-kartu ' + UI.kategori(x.tipe) + '" href="' + esc(A.urlAman(x.tautan) || TIPE[x.tipe].hal) + '"' + (x.tautan ? ' target="_blank" rel="noopener"' : '') + '>' +
+              '<div class="b-proyek-gambar">' + UI.sampulKarya(x.tipe, opsiSampul(x)) + '</div>' +
+              '<div class="b-proyek-badan"><div><b>' + esc(x.judul) + '</b><small>' + esc([x.tipe === 'Publikasi' ? (x.jenis || 'Publikasi') : x.tipe, x.tahun || ''].filter(Boolean).join(', ')) + '</small></div><span class="b-panah" aria-hidden="true">' + ik('kanan') + '</span></div></a>';
+          }).join('') + '</div>' : UI.kosong({ judul: 'Belum ada karya', teks: 'Karya yang ditayangkan akan muncul di sini.' })) + '</section>';
+
+        /* 5. Pita ajakan kolaborasi */
+        var surel = String(p.EMAIL_KONTAK || '').trim();
+        html += '<section class="b-ajakan">' + KILAU + '<div><p class="alis">Mari berkolaborasi</p><h2>Punya Ide Penelitian atau Kolaborasi?</h2><p>Saya terbuka untuk kolaborasi riset, pengabdian, dan diskusi akademik. Mari wujudkan karya yang bermanfaat bersama.</p></div>' +
+          '<div class="b-ajakan-aksi"><a class="btn btn-primer btn-besar" href="' + (surel ? 'mailto:' + esc(surel) : '#/diskusi') + '">' + (surel ? 'Hubungi Saya' : 'Mulai Diskusi') + ' ' + ik('kanan', 'ik-sm') + '</a>' + ik('hati') + '</div></section>';
+
+        /* 6. Kaki situs */
+        html += '<footer class="b-kaki"><div class="b-kaki-atas"><a class="merek" href="#/"><span class="merek-logo" aria-hidden="true">' + esc(A.inisial(nama).charAt(0)) + '</span><span class="merek-teks"><b>' + esc(nama) + '</b><small>' + esc(jab || 'Portal Akademik') + '</small></span></a>' +
+          '<nav aria-label="Navigasi kaki">' + [['#/', 'Beranda'], ['#/materi', 'Materi'], ['#/publikasi', 'Publikasi'], ['#/karya', 'Karya'], ['#/linimasa', 'Linimasa'], ['#/statistik', 'Statistik']].map(function (x, i) { return '<a href="' + x[0] + '"' + (i === 0 ? ' class="aktif"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>' +
+          (sosial ? '<div class="b-sosial">' + sosial + '</div>' : '<span></span>') + '</div>' +
+          '<div class="b-kaki-bawah"><span>© ' + new Date().getFullYear() + ' ' + esc(nama) + (/\.$/.test(nama) ? '' : '.') + ' Hak cipta dilindungi.</span><span>Portal Akademik ' + ik('hati') + '</span></div></footer>';
+
+        ctx.el.innerHTML = '<div class="beranda">' + html + '</div>';
         if (Sesi.login() && !bel) Data.prefetch([['belajar.katalog', {}]]);
       });
     }
@@ -151,7 +189,7 @@
         if (ctx.basi()) return;
         ctx.st.data = d;
         var sem = {}; (d.mataKuliah || []).forEach(function (m) { if (m.semester) sem[m.semester] = 1; });
-        var html = '<div class="tumpuk"><div class="baris-antara"><h1 class="judul-hal">Materi Kuliah</h1>' + (Sesi.login() ? '<a class="btn btn-garis btn-kecil" href="#/favorit">' + ik('bintang', 'ik-sm') + 'Favorit</a>' : '') + '</div>';
+        var html = '<div class="tumpuk"><div class="baris-antara"><div class="kepala-hal"><p class="alis">Mata kuliah</p><h1 class="judul-hal">Materi Kuliah</h1></div>' + (Sesi.login() ? '<a class="btn btn-garis btn-kecil" href="#/favorit">' + ik('bintang', 'ik-sm') + 'Favorit</a>' : '') + '</div>';
         if (d.publik) html += '<div class="catatan">' + ik('gembok') + '<span>Daftar mata kuliah terbuka untuk umum. <a href="#/masuk?ke=%23%2Fmateri"><b>Masuk dengan Google</b></a> untuk membuka materi, kuis, dan diskusi.</span></div>';
         html += '<label class="input-ikon cari-besar">' + ik('cari') + '<input class="input" type="search" placeholder="Cari nama mata kuliah atau kode (contoh: IF-301)" value="' + esc(ctx.st.q || '') + '" data-input="cari-mk" aria-label="Cari mata kuliah"></label>';
         html += '<div class="chip-baris"><button class="chip' + (!ctx.st.sem ? ' aktif' : '') + '" data-aksi="sem" data-v="">Semua</button>' + Object.keys(sem).sort(function (a, b) { return a - b; }).map(function (s) { return '<button class="chip' + (ctx.st.sem === s ? ' aktif' : '') + '" data-aksi="sem" data-v="' + esc(s) + '">Semester ' + esc(s) + '</button>'; }).join('') + '</div>';
@@ -368,11 +406,11 @@
     judul: 'Diskusi', nav: 'diskusi', kerangka: 'daftar',
     muat: function () { return Sesi.login() ? [['komentar.saya', {}]] : []; },
     render: function (ctx) {
-      if (!Sesi.login()) { ctx.el.innerHTML = '<div class="tumpuk sempit"><h1 class="judul-hal">Diskusi</h1>' + kartuMasuk('Masuk untuk berdiskusi', 'Diskusi materi kuliah hanya untuk mahasiswa dan dosen yang sudah masuk.') + '</div>'; return; }
+      if (!Sesi.login()) { ctx.el.innerHTML = '<div class="tumpuk sempit"><div class="kepala-hal"><p class="alis">Ruang diskusi</p><h1 class="judul-hal">Diskusi</h1></div>' + kartuMasuk('Masuk untuk berdiskusi', 'Diskusi materi kuliah hanya untuk mahasiswa dan dosen yang sudah masuk.') + '</div>'; return; }
       return Q('komentar.saya', {}).then(function (k) {
         if (ctx.basi()) return;
         var tab = ctx.q.tab || 'terbaru', n = Sesi.boot && Sesi.boot.badge ? Sesi.boot.badge.moderasi : 0;
-        var html = '<div class="tumpuk sempit"><h1 class="judul-hal">Diskusi</h1>';
+        var html = '<div class="tumpuk sempit"><div class="kepala-hal"><p class="alis">Ruang diskusi</p><h1 class="judul-hal">Diskusi</h1></div>';
         if (Sesi.admin() && n) html += '<a class="kartu kartu-klik baris" href="#/admin/komentar"><span class="stat-ikon aksen">' + ik('diskusi') + '</span><div style="flex:1"><div class="tebal">' + n + ' komentar menunggu moderasi</div><div class="mini muted">Tinjau di panel admin</div></div>' + ik('chevKanan') + '</a>';
         html += '<div class="tab-bar">' + [['terbaru', 'Terbaru', k.terbaru.length], ['saya', 'Komentar saya', k.milik.length], ['balasan', 'Balasan', k.balasan.length]].map(function (t) { return '<a class="tab' + (tab === t[0] ? ' aktif' : '') + '" href="#/diskusi' + (t[0] === 'terbaru' ? '' : '?tab=' + t[0]) + '">' + t[1] + ' <span class="lencana">' + t[2] + '</span></a>'; }).join('') + '</div>';
         var list = tab === 'saya' ? k.milik : tab === 'balasan' ? k.balasan : k.terbaru;
@@ -481,7 +519,7 @@
         var jenis = {}; pub.forEach(function (r) { if (r.jenis) jenis[r.jenis] = (jenis[r.jenis] || 0) + 1; });
         var list = pub.filter(function (r) { return (!st.tahun || +r.tahun === st.tahun) && (!st.jenis || r.jenis === st.jenis); });
         if (st.urut === 'sitasi') list = list.slice().sort(function (a, b) { return (b.sitasi || 0) - (a.sitasi || 0); });
-        var html = '<div class="tumpuk sempit"><div class="baris-antara"><h1 class="judul-hal">Publikasi</h1><button class="btn btn-garis btn-kecil" data-aksi="urut">' + ik('saring', 'ik-sm') + (st.urut === 'sitasi' ? 'Sitasi terbanyak' : 'Terbaru') + '</button></div>' +
+        var html = '<div class="tumpuk sempit"><div class="baris-antara"><div class="kepala-hal"><p class="alis">Karya ilmiah</p><h1 class="judul-hal">Publikasi</h1></div><button class="btn btn-garis btn-kecil" data-aksi="urut">' + ik('saring', 'ik-sm') + (st.urut === 'sitasi' ? 'Sitasi terbanyak' : 'Terbaru') + '</button></div>' +
           '<div class="chip-baris"><button class="chip' + (!st.tahun ? ' aktif' : '') + '" data-aksi="tahun" data-v="">Semua</button>' + thn.slice(0, 8).map(function (y) { return '<button class="chip' + (st.tahun === y ? ' aktif' : '') + '" data-aksi="tahun" data-v="' + y + '">' + y + '</button>'; }).join('') + '</div>' +
           (Object.keys(jenis).length > 1 ? '<div class="chip-baris"><button class="chip' + (!st.jenis ? ' aktif' : '') + '" data-aksi="jenis" data-v="">Semua jenis</button>' + Object.keys(jenis).map(function (j) { return '<button class="chip' + (st.jenis === j ? ' aktif' : '') + '" data-aksi="jenis" data-v="' + esc(j) + '">' + esc(j) + ' <span style="opacity:.65">' + jenis[j] + '</span></button>'; }).join('') + '</div>' : '') +
           '<p class="kecil muted">' + list.length + ' publikasi, ' + angka(list.reduce(function (a, r) { return a + (Number(r.sitasi) || 0); }, 0)) + ' sitasi</p>';
@@ -516,7 +554,7 @@
       return Q('katalog.publik', {}).then(function (k) {
         if (ctx.basi()) return;
         var tab = ['buku', 'hki', 'aplikasi'].indexOf(ctx.q.tab) >= 0 ? ctx.q.tab : 'buku';
-        var html = '<div class="tumpuk"><h1 class="judul-hal">Karya</h1><div class="segmen" role="tablist">' + [['buku', 'Buku', (k.buku || []).length], ['hki', 'HKI', (k.hki || []).length], ['aplikasi', 'Aplikasi', (k.aplikasi || []).length]].map(function (t) {
+        var html = '<div class="tumpuk"><div class="kepala-hal"><p class="alis">Portofolio</p><h1 class="judul-hal">Karya</h1></div><div class="segmen" role="tablist">' + [['buku', 'Buku', (k.buku || []).length], ['hki', 'HKI', (k.hki || []).length], ['aplikasi', 'Aplikasi', (k.aplikasi || []).length]].map(function (t) {
           return '<button role="tab" class="' + (tab === t[0] ? 'aktif' : '') + '" data-aksi="tab" data-v="' + t[0] + '">' + t[1] + ' <span class="mini" style="opacity:.75">' + t[2] + '</span></button>';
         }).join('') + '</div>';
         if (tab === 'buku') {
@@ -567,7 +605,7 @@
         if (ctx.basi()) return;
         var st = ctx.st, semua = semuaKarya(k), thn = daftarTahun(semua), list = semua.filter(function (x) { return (!st.tahun || x.tahun === st.tahun) && (!st.tipe || x.tipe === st.tipe); });
         var per = {}; list.forEach(function (x) { (per[x.tahun || 0] = per[x.tahun || 0] || []).push(x); });
-        var html = '<div class="tumpuk sempit"><h1 class="judul-hal">Linimasa Karya</h1><div class="kartu tumpuk"><div class="baris-antara kecil"><span class="tebal">Filter</span><span class="muted">' + list.length + ' karya</span></div>' +
+        var html = '<div class="tumpuk sempit"><div class="kepala-hal"><p class="alis">Perjalanan karya</p><h1 class="judul-hal">Linimasa Karya</h1></div><div class="kartu tumpuk"><div class="baris-antara kecil"><span class="tebal">Filter</span><span class="muted">' + list.length + ' karya</span></div>' +
           '<div class="chip-baris" style="margin:0;padding:0"><button class="chip' + (!st.tahun ? ' aktif' : '') + '" data-aksi="tahun" data-v="">Semua tahun</button>' + thn.slice(0, 8).map(function (y) { return '<button class="chip' + (st.tahun === y ? ' aktif' : '') + '" data-aksi="tahun" data-v="' + y + '">' + y + '</button>'; }).join('') + '</div>' +
           '<div class="chip-baris" style="margin:0;padding:0"><button class="chip' + (!st.tipe ? ' aktif' : '') + '" data-aksi="tipe" data-v="">Semua jenis</button>' + ['Publikasi', 'Buku', 'HKI', 'Aplikasi'].map(function (t) { return '<button class="chip' + (st.tipe === t ? ' aktif' : '') + '" data-aksi="tipe" data-v="' + t + '">' + t + '</button>'; }).join('') + '</div></div>';
         var tahunUrut = Object.keys(per).map(Number).sort(function (a, b) { return b - a; });
@@ -596,7 +634,7 @@
       return Q('katalog.publik', {}).then(function (k) {
         if (ctx.basi()) return;
         var st = ctx.st, semua = semuaKarya(k), thnAll = daftarTahun(semua).slice().reverse();
-        if (!thnAll.length) { ctx.el.innerHTML = '<div class="sempit"><h1 class="judul-hal">Statistik</h1>' + UI.kosong({ ikon: 'batang', judul: 'Belum ada data statistik' }) + '</div>'; return; }
+        if (!thnAll.length) { ctx.el.innerHTML = '<div class="sempit"><div class="kepala-hal"><p class="alis">Angka &amp; tren</p><h1 class="judul-hal">Statistik</h1></div>' + UI.kosong({ ikon: 'batang', judul: 'Belum ada data statistik' }) + '</div>'; return; }
         var dari = st.dari || Math.max(thnAll[0], thnAll[thnAll.length - 1] - 7), sampai = st.sampai || thnAll[thnAll.length - 1], thn = [];
         for (var y = dari; y <= sampai; y++) thn.push(y);
         var dlm = function (x) { return x.tahun >= dari && x.tahun <= sampai; }, pub = (k.publikasi || []).map(function (r) { return { tahun: +r.tahun, sitasi: Number(r.sitasi) || 0, jenis: r.jenis }; }).filter(dlm);
@@ -606,7 +644,7 @@
         var jenis = {}; pub.forEach(function (r) { jenis[r.jenis || 'Lainnya'] = (jenis[r.jenis || 'Lainnya'] || 0) + 1; });
         var opsi = function (pilih) { return thnAll.map(function (y) { return '<option' + (y === pilih ? ' selected' : '') + '>' + y + '</option>'; }).join(''); };
         var totSit = nSit.reduce(function (a, b) { return a + b; }, 0), totPub = nPub.reduce(function (a, b) { return a + b; }, 0);
-        ctx.el.innerHTML = '<div class="tumpuk-lg"><h1 class="judul-hal">Statistik</h1>' +
+        ctx.el.innerHTML = '<div class="tumpuk-lg"><div class="kepala-hal"><p class="alis">Angka &amp; tren</p><h1 class="judul-hal">Statistik</h1></div>' +
           '<form class="kartu tumpuk" data-kirim="rentang"><div class="grid-2"><div class="isian"><label>Dari tahun</label><select class="select" name="dari">' + opsi(dari) + '</select></div><div class="isian"><label>Sampai tahun</label><select class="select" name="sampai">' + opsi(sampai) + '</select></div></div><button class="btn btn-primer btn-penuh" type="submit">Terapkan</button><p class="mini muted">Menampilkan karya yang tayang tahun ' + dari + '–' + sampai + '.</p></form>' +
           '<div class="beranda-grid tumpuk">' +
           '<div class="kartu"><div class="baris-antara" style="margin-bottom:10px"><h3 class="judul-kartu">Tren publikasi</h3><span class="mini muted">Total <b class="angka" style="color:var(--teks)">' + totPub + '</b></span></div>' + Grafik.garis({ label: thn, seri: [{ nama: 'Publikasi', data: nPub, warna: 'var(--k-pub)', area: true }] }) + '<p class="mini muted" style="margin-top:8px">Sumber: data publikasi yang ditayangkan di portal ini.</p></div>' +
@@ -679,7 +717,7 @@
       return Q('app.boot', {}).then(function (b) {
         if (ctx.basi()) return;
         var cid = b && b.clientId, darurat = ctx.q.darurat === '1' || !cid;
-        var rakKecil = '<div class="masuk-rak" aria-hidden="true">' + ['k-pub', 'k-buku', 'k-pub', 'k-hki', 'k-apl', 'k-pub', 'k-buku', 'k-hki'].map(function (k, i) { return '<span class="punggung ' + k + '" style="height:' + [70, 92, 58, 80, 100, 66, 86, 74][i] + '%"></span>'; }).join('') + '</div>';
+        var rakKecil = '<div class="masuk-merek" aria-hidden="true">' + esc(A.inisial((Sesi.boot && Sesi.boot.profil && Sesi.boot.profil.NAMA_DOSEN) || 'Portal').charAt(0)) + '</div>';
         ctx.el.innerHTML = '<div class="masuk-layar"><div class="kartu masuk-kartu">' + rakKecil + '<h2 class="judul-bag">Portal Akademik</h2><p class="muted" style="margin-top:6px">' + esc((b && b.profil && b.profil.NAMA_DOSEN) || '') + '</p>' +
           '<h1 style="font-size:21px;font-weight:700;margin-top:18px">Masuk untuk mengakses materi kuliah</h1>' +
           (cid ? '<div class="tombol-google" id="tombolGoogle"><span class="muted kecil">Memuat tombol Google…</span></div>' : '<div class="catatan peringatan" style="margin-top:18px;text-align:left">' + ik('info') + '<span>Login Google belum diaktifkan. Admin: masuk dengan akses darurat, lalu isi Client ID di Pengaturan → Login &amp; Akses.</span></div>') +
@@ -721,7 +759,7 @@
         if (ctx.basi()) return;
         var mk = {}; d.mataKuliah.forEach(function (m) { mk[m.id] = m; });
         var list = d.materi.filter(function (m) { return (d.favorit || []).indexOf(m.id) >= 0; });
-        ctx.el.innerHTML = '<div class="tumpuk sempit"><h1 class="judul-hal">Materi Favorit</h1>' + (list.length ? '<div class="tumpuk">' + list.map(function (m) {
+        ctx.el.innerHTML = '<div class="tumpuk sempit"><div class="kepala-hal"><p class="alis">Simpanan saya</p><h1 class="judul-hal">Materi Favorit</h1></div>' + (list.length ? '<div class="tumpuk">' + list.map(function (m) {
           return '<a class="kartu kartu-klik materi-item" href="#/belajar/' + encodeURIComponent(m.id) + '"><span class="materi-no" style="color:var(--aksen)">' + ik('bintang', 'ik-isi') + '</span><div class="materi-teks"><h4 class="potong">' + esc(m.judul) + '</h4><div class="baris">' + UI.jenisLencana(m.jenis) + '<span class="mini muted potong">' + esc((mk[m.id_mata_kuliah] || {}).nama || '') + '</span></div></div>' + ik('chevKanan') + '</a>';
         }).join('') + '</div>' : UI.kosong({ ikon: 'bintang', judul: 'Belum ada favorit', teks: 'Ketuk ikon bintang pada materi untuk menyimpannya di sini.', tombol: '<a class="btn btn-primer" href="#/materi">Jelajahi materi</a>' })) + '</div>';
       });
@@ -735,7 +773,7 @@
       if (!Sesi.login()) { ctx.el.innerHTML = '<div class="sempit">' + kartuMasuk() + '</div>'; return; }
       return Q('profil.saya', {}).then(function (p) {
         if (ctx.basi()) return;
-        ctx.el.innerHTML = '<div class="sempit tumpuk-lg"><h1 class="judul-hal">Profil Saya</h1><form class="kartu tumpuk" data-kirim="simpan" novalidate>' +
+        ctx.el.innerHTML = '<div class="sempit tumpuk-lg"><div class="kepala-hal"><p class="alis">Akun</p><h1 class="judul-hal">Profil Saya</h1></div><form class="kartu tumpuk" data-kirim="simpan" novalidate>' +
           '<div class="isian"><label>Email</label><input class="input" value="' + esc(p.email) + '" disabled></div>' +
           '<div class="isian"><label for="pn">Nama lengkap</label><input class="input" id="pn" name="nama" value="' + esc(p.nama || '') + '" maxlength="120" autocomplete="name"></div>' +
           '<div class="isian"><label for="pm">NIM</label><input class="input" id="pm" name="nim" value="' + esc(p.nim || '') + '" maxlength="30" inputmode="numeric"></div>' +

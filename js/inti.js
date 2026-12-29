@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var CFG = window.CONFIG || {};
-  var VERSI = '1.1.0';
+  var VERSI = '1.2.0';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -307,18 +307,19 @@
   };
 
   /* ===================================================================
-   * 6. Tema: A Biru Cerah · B Biru Malam · C Akademik Hangat + mode gelap
+   * 6. Tema: Utama (Merah) · A Biru Cerah · B Biru Malam · C Akademik Hangat + mode gelap
    * ================================================================= */
   var TEMA = {
+    m: { nama: 'Tema Utama', sub: 'Merah Portofolio', warna: ['#DE0E1E', '#FFFFFF', '#0E1118', '#F4F4F7'] },
     a: { nama: 'Tema A', sub: 'Biru Cerah', warna: ['#2F6BFF', '#F4F7FD', '#FFB020', '#FFFFFF'] },
     b: { nama: 'Tema B', sub: 'Biru Malam', warna: ['#4D8BFF', '#0F172A', '#22D3EE', '#1E293B'] },
     c: { nama: 'Tema C', sub: 'Akademik Hangat', warna: ['#4338CA', '#FBF7F0', '#D97706', '#FFFFFF'] }
   };
   var mqGelap = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var Tema = {
-    tema: 'a', mode: 'auto',
+    tema: 'm', mode: 'auto',
     init: function () {
-      this.tema = TEMA[ls('pa_tema')] ? ls('pa_tema') : 'a';
+      this.tema = TEMA[ls('pa_tema')] ? ls('pa_tema') : 'm';
       this.mode = ['auto', 'terang', 'gelap'].indexOf(ls('pa_mode')) >= 0 ? ls('pa_mode') : 'auto';
       this.terapkan();
       if (mqGelap) (mqGelap.addEventListener ? mqGelap.addEventListener('change', this.terapkan.bind(this)) : mqGelap.addListener(this.terapkan.bind(this)));
@@ -334,7 +335,7 @@
     set: function (t) { if (!TEMA[t]) return; this.tema = t; ls('pa_tema', t); this.terapkan(); },
     setMode: function (m) { this.mode = m; ls('pa_mode', m); this.terapkan(); },
     tukar: function () {
-      if (this.tema === 'b') { this.set('a'); this.setMode('terang'); return; }
+      if (this.tema === 'b') { this.set('m'); this.setMode('terang'); return; }
       this.setMode(this.gelap() ? 'terang' : 'gelap');
     }
   };
@@ -474,7 +475,7 @@
     kerangka: function (jenis) {
       var k = function (c, st) { return '<div class="kerangka ' + c + '"' + (st ? ' style="' + st + '"' : '') + '></div>'; };
       var kartu = function () { return '<div class="kartu">' + k('k-judul') + k('k-baris') + k('k-baris', 'width:80%') + '</div>'; };
-      if (jenis === 'beranda') return '<div class="tumpuk-lg"><section class="hero"><div class="hero-dalam"><div class="hero-profil">' + k('', 'width:68px;height:68px;border-radius:50%;flex:none') + '<div style="flex:1">' + k('k-judul', 'width:70%') + k('k-baris', 'width:50%') + '</div></div><div class="rak-wadah">' + k('', 'height:132px;margin-top:22px') + '</div></div></section><div class="cari-hero"></div><div class="beranda-grid tumpuk"><div class="kartu">' + k('k-kotak', 'height:180px') + '</div><div class="kartu">' + k('k-kotak', 'height:180px') + '</div></div></div>';
+      if (jenis === 'beranda') return '<div class="beranda"><section class="b-hero"><div>' + k('k-baris', 'width:30%') + k('k-judul', 'height:52px;width:85%;margin-top:12px') + k('k-judul', 'height:34px;width:65%;margin-top:10px') + k('k-baris', 'width:90%;margin-top:22px') + k('k-baris', 'width:70%') + '<div class="b-tombol">' + k('', 'width:150px;height:50px;border-radius:999px') + k('', 'width:160px;height:50px;border-radius:999px') + '</div></div><div class="b-visual">' + k('', 'position:absolute;left:16%;bottom:0;width:58%;height:90%;border-radius:999px 999px 32px 32px') + '</div></section></div>';
       if (jenis === 'detail') return '<div class="tumpuk"><div class="kartu">' + k('k-kotak', 'height:200px') + '</div>' + kartu() + kartu() + '</div>';
       if (jenis === 'tabel') return '<div class="kartu kartu-pad-0">' + [1, 2, 3, 4, 5, 6].map(function () { return '<div class="kartu-admin-baris">' + k('k-baris', 'flex:1') + k('k-baris', 'width:80px') + '</div>'; }).join('') + '</div>';
       return '<div class="tumpuk">' + k('k-judul', 'height:28px;width:40%') + kartu() + kartu() + kartu() + kartu() + '</div>';
@@ -683,7 +684,12 @@
     },
     perbarui: function () {
       var me = Sesi.me, akun = $('#atasAkun');
-      if (akun) akun.innerHTML = me ? '<a class="btn-ikon" href="#/lainnya" aria-label="Akun">' + UI.avatar(me.nama || me.email, me.foto, 'xs') + '</a>' : '<a class="btn btn-sekunder btn-kecil" href="#/masuk" aria-label="Masuk">' + ik('login', 'ik-sm') + '<span class="label-btn">Masuk</span></a>';
+      if (akun) akun.innerHTML = me ? '<a class="btn-ikon" href="#/lainnya" aria-label="Akun">' + UI.avatar(me.nama || me.email, me.foto, 'xs') + '</a>' : '<a class="btn btn-primer btn-kecil btn-masuk" href="#/masuk" aria-label="Masuk"><span class="label-btn">Masuk</span>' + ik('kanan', 'ik-sm') + '</a>';
+      var p = Sesi.boot && Sesi.boot.profil, merek = $('#atasMerek');                 /* merek = inisial + nama dosen + jabatan */
+      if (p && p.NAMA_DOSEN && merek) {
+        var html = '<span class="merek-logo" aria-hidden="true">' + esc(inisial(p.NAMA_DOSEN).charAt(0)) + '</span><span class="merek-teks"><b>' + esc(p.NAMA_DOSEN) + '</b><small>' + esc(p.JABATAN || 'Portal Akademik') + '</small></span>';
+        if (merek.getAttribute('data-h') !== html) { merek.innerHTML = html; merek.setAttribute('data-h', html); merek.setAttribute('aria-label', 'Beranda ' + p.NAMA_DOSEN); }
+      }
       var n = Sesi.boot && Sesi.boot.badge ? Number(Sesi.boot.badge.moderasi || 0) : 0;
       $$('[data-lencana="diskusi"]').forEach(function (x) { x.hidden = !n; x.textContent = n > 99 ? '99+' : n; });
       if (window.AdminShell) window.AdminShell.perbarui();

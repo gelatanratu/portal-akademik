@@ -560,6 +560,8 @@
           var f = [['NAMA_DOSEN', 'Nama lengkap & gelar'], ['JABATAN', 'Jabatan / bidang'], ['INSTITUSI', 'Institusi'], ['EMAIL_KONTAK', 'Email kontak (tampil publik)']];
           html += '<form class="kartu grid-isian" data-kirim="simpan-set" style="max-width:860px">' + f.map(function (x) { return '<div class="isian"><label>' + x[1] + '</label><input class="input" name="' + x[0] + '" value="' + esc(v(x[0])) + '"></div>'; }).join('') +
             isianHtml({ k: 'FOTO_PROFIL', label: 'Foto profil', tipe: 'tautan', folder: 'profil', gambar: 1, bantuan: 'Unggah foto atau tempel tautan gambar.' }, v('FOTO_PROFIL'), {}) +
+            (n.FOTO_TENTANG ? isianHtml({ k: 'FOTO_TENTANG', label: 'Foto bagian Tentang', tipe: 'tautan', folder: 'profil', gambar: 1, bantuan: 'Foto kedua di Beranda, misalnya saat mengajar. Kosongkan untuk memakai foto profil.' }, v('FOTO_TENTANG'), {}) : '') +
+            (n.SLOGAN ? '<div class="isian"><label>Tulisan tangan di Beranda</label><input class="input" name="SLOGAN" maxlength="40" value="' + esc(v('SLOGAN')) + '"><span class="bantuan">Tampil miring di samping foto. Isi tanda - untuk menyembunyikan.</span></div>' : '') +
             '<div class="isian" style="grid-column:1/-1"><label>Bio singkat</label><textarea class="textarea" name="BIO" rows="4">' + esc(v('BIO')) + '</textarea></div>' +
             [['TAUTAN_SCHOLAR', 'Google Scholar'], ['TAUTAN_SINTA', 'SINTA'], ['TAUTAN_ORCID', 'ORCID']].map(function (x) { return '<div class="isian"><label>' + x[1] + '</label><input class="input" name="' + x[0] + '" type="url" value="' + esc(v(x[0])) + '" placeholder="https://…"></div>'; }).join('') +
             '<div style="grid-column:1/-1"><button class="btn btn-primer" type="submit">Simpan profil</button></div></form>';
