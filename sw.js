@@ -1,8 +1,8 @@
 /* Service worker: aset statis cache-dulu + segarkan di latar; halaman jaringan-dulu dengan cadangan offline.
    Permintaan ke Google Apps Script (data) TIDAK PERNAH di-cache di sini. Naikkan VERSI setiap rilis. */
-var VERSI = 'portal-akademik-v1.2.0';
-var ASET = ['./', './index.html', './css/style.css?v=1.2.0', './js/config.js?v=1.2.0', './js/ikon.js?v=1.2.0', './js/inti.js?v=1.2.0',
-  './js/halaman.js?v=1.2.0', './js/admin.js?v=1.2.0', './js/qr.js?v=1.2.0', './font/inter.woff2', './font/jakarta.woff2', './font/caveat.woff2', './manifest.json', './ikon/icon-192.png', './ikon/icon-512.png'];
+var VERSI = 'portal-akademik-v1.2.1';
+var ASET = ['./', './index.html', './css/style.css?v=1.2.1', './js/config.js?v=1.2.1', './js/ikon.js?v=1.2.1', './js/inti.js?v=1.2.1',
+  './js/halaman.js?v=1.2.1', './js/admin.js?v=1.2.1', './js/qr.js?v=1.2.1', './font/inter.woff2', './font/jakarta.woff2', './font/caveat.woff2', './manifest.json', './ikon/icon-192.png', './ikon/icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET).catch(function () { }); }));
