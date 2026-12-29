@@ -54,6 +54,20 @@
     var mono = '<span class="b-monogram' + (terang ? ' terang' : '') + '"><b>' + esc(A.inisial(nama).charAt(0)) + '</b><i></i></span>';
     return src ? '<img src="' + esc(src) + '" alt="Foto ' + esc(nama) + '" referrerpolicy="no-referrer" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>' + mono + '</template>' : mono;
   }
+  /* Klik alamat email: tampilkan pilihan, karena mailto: diam saja bila perangkat tidak punya aplikasi email */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+    if (!a || a.hasAttribute('data-langsung')) return;
+    e.preventDefault();
+    var surel = a.getAttribute('href').slice(7);
+    var l = UI.buka('<div class="tumpuk"><h3 class="judul-bag">Hubungi lewat email</h3><p class="muted" style="overflow-wrap:anywhere">' + esc(surel) + '</p>' +
+      '<a class="btn btn-primer" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=' + encodeURIComponent(surel) + '" target="_blank" rel="noopener">Tulis di Gmail</a>' +
+      '<a class="btn btn-garis" data-langsung href="mailto:' + esc(surel) + '">Buka aplikasi email</a>' +
+      '<button type="button" class="btn btn-garis" data-salin>Salin alamat email</button>' +
+      '<button type="button" class="btn btn-hantu" data-tutup>Tutup</button></div>', { tipe: 'tengah', fokus: false });
+    l.el.querySelector('[data-salin]').onclick = function () { UI.salin(surel); l.tutup(); };
+  });
+
   function tautanSosial(p) {
     return [['TAUTAN_SCHOLAR', 'Google Scholar', ik('toga')], ['TAUTAN_SINTA', 'SINTA', 'S'], ['TAUTAN_ORCID', 'ORCID', 'iD'], ['EMAIL_KONTAK', 'Email', ik('surel')]].filter(function (x) { return p[x[0]]; }).map(function (x) {
       var href = x[0] === 'EMAIL_KONTAK' ? 'mailto:' + String(p[x[0]]).trim() : A.urlAman(p[x[0]]);
