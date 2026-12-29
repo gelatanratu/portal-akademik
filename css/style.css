@@ -911,7 +911,7 @@ body.mode-polos .isi { padding: 0; max-width: none; background: radial-gradient(
 .b-panah .ik { width: 16px; height: 16px; }
 
 /* pita ajakan gelap */
-.b-ajakan { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 18px; align-items: center; margin-top: 56px; padding: 30px 22px; border-radius: 26px; color: #fff; background: var(--gelap-pita, #0E1118); }
+.b-ajakan { position: relative; overflow: hidden; overflow: clip; isolation: isolate; display: grid; gap: 18px; align-items: center; margin-top: 56px; padding: 30px 22px; border-radius: 26px; color: #fff; background: var(--gelap-pita, #0E1118); }
 .b-ajakan::before, .b-ajakan::after { content: ''; position: absolute; z-index: -1; width: 180px; height: 180px; border-radius: 36px; background: linear-gradient(135deg, color-mix(in srgb, var(--primer) 80%, #fff), var(--primer)); transform: rotate(40deg); }
 .b-ajakan::before { left: -120px; top: -96px; }
 .b-ajakan::after { right: -110px; bottom: -120px; }
